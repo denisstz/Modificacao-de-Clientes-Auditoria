@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--ink:#0f2433;--bg:#f2f5f7;--card:#fff;--line:#e0e6ea;--mut:#66778a;--acc:#0e7c86;--accd:#0a5d65;--amb:#f0a93b;--ok:#2a8a57;--okbg:#ddf1e5;--bad:#c4432b;--badbg:#fbe3dc;--warn:#9a6212;--warnbg:#fcefd2}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit}
+.app{display:grid;grid-template-columns:272px 1fr;height:100vh}
+aside{background:var(--ink);color:#dbe5ec;display:flex;flex-direction:column;min-height:0}
+.brand{display:flex;gap:12px;align-items:center;padding:20px 18px 14px;cursor:pointer}
+.brand svg{flex:none}
+.brand b{display:block;font-size:17px;color:#fff;line-height:1.2}
+.brand span{font-size:12px;color:#8fa6b8}
+#q{margin:0 14px 10px;padding:9px 12px;border-radius:8px;border:1px solid #27465c;background:#16354a;color:#fff;font:inherit;outline:none}
+#q::placeholder{color:#7f97aa}
+#q:focus{border-color:var(--amb)}
+#emps{overflow:auto;padding:0 10px 16px;flex:1}
+.emp{display:grid;grid-template-columns:1fr auto;gap:4px 8px;width:100%;text-align:left;background:none;border:0;border-left:3px solid transparent;padding:9px 10px;border-radius:6px;cursor:pointer;color:#dbe5ec}
+.emp:hover{background:#17364b}
+.emp.sel{background:#1c4560;border-left-color:var(--amb);color:#fff}
+.emp .nm{font-weight:500;font-size:14px}
+.bd{font-size:11px;font-weight:700;padding:1px 8px;border-radius:10px;align-self:center}
+.bd.b{background:var(--bad);color:#fff}.bd.g{background:#245a41;color:#bff0d3}
+.mut2{color:#5c778c;align-self:center}
+.bar{grid-column:1/-1;height:4px;border-radius:2px;background:#d9604a;overflow:hidden;display:block}
+.bar i{display:block;height:100%;background:#4fc27f}
+.bar.empty{background:#27465c}
+.main{overflow:auto;padding:28px 32px 48px;min-width:0}
+#top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+h1{margin:0;font-size:30px;line-height:1.1;letter-spacing:-.02em}
+#top p{margin:6px 0 0;color:var(--mut)}
+.seg{display:flex;background:#e4eaee;border-radius:10px;padding:3px}
+.seg button{border:0;background:none;padding:8px 16px;border-radius:8px;cursor:pointer;color:var(--mut);font-weight:500}
+.seg button.on{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(15,36,51,.15)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:16px}
+.card h2{margin:0 0 14px;font-size:16px}
+.drops{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.drop{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:26px 16px;border:2px dashed #b9c6cf;border-radius:12px;cursor:pointer;background:#fafcfc;transition:.15s}
+.drop:hover,.drop.over{border-color:var(--acc);background:#eef8f8}
+.drop svg{color:var(--acc);margin-bottom:4px}
+.drop b{font-size:16px}.drop span{color:var(--mut);font-size:13px}
+.drop em{font-style:normal;color:var(--accd);font-weight:600;font-size:13px;margin-top:6px;word-break:break-word}
+.go{background:var(--acc);color:#fff;border:0;padding:12px 26px;border-radius:10px;font-weight:600;cursor:pointer;margin-top:16px}
+.go:hover{background:var(--accd)}.go:disabled{opacity:.5;cursor:default}
+.prog{margin-top:16px}
+.prog div{height:8px;background:#e1e8ec;border-radius:4px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--acc);transition:width .3s}
+.prog span{display:block;margin-top:6px;color:var(--mut);font-size:13px}
+.note{margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--warnbg);color:var(--warn);font-size:14px}
+.note.ok{background:var(--okbg);color:#1d6b42}
+.chips{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:#fff;padding:5px 14px;border-radius:20px;cursor:pointer;font-size:13px;font-weight:500}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{position:sticky;top:0;background:#f6f8f9;text-align:left;padding:10px 12px;font-weight:600;color:var(--mut);font-size:13px;border-bottom:1px solid var(--line)}
+td{padding:11px 12px;border-bottom:1px solid #edf1f3;vertical-align:top}
+tr:last-child td{border-bottom:0}
+.pill{display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:700;white-space:nowrap}
+.pill.c{background:var(--okbg);color:#1d6b42}.pill.n{background:var(--badbg);color:#a5331d}
+.dv{color:#7a3a2c;font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.kpi{padding:14px 16px;border-radius:10px;background:#f6f8f9}
+.kpi b{display:block;font-size:28px;line-height:1.1;letter-spacing:-.02em}
+.kpi span{color:var(--mut);font-size:13px}
+.kpi.r b{color:var(--bad)}.kpi.g b{color:var(--ok)}.kpi.a b{color:var(--warn)}
+.two{display:grid;grid-template-columns:240px 1fr;gap:24px;align-items:center}
+.ring{width:190px;height:190px;display:block;margin:auto}
+.rt{font:700 26px Figtree,system-ui;fill:var(--ink)}
+.lg{display:flex;gap:14px;justify-content:center;margin-top:6px;font-size:13px;color:var(--mut)}
+.lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.hist{display:flex;gap:12px;height:170px;overflow-x:auto;padding-bottom:4px}
+.col{flex:0 0 52px;display:flex;flex-direction:column;align-items:center}
+.slot{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center}
+.stk{width:30px;display:flex;flex-direction:column;border-radius:5px 5px 0 0;overflow:hidden;min-height:4px}
+.col small{color:var(--mut);font-size:11px;margin-top:6px;white-space:nowrap}
+.mini{display:flex;height:8px;border-radius:4px;overflow:hidden;background:#e4eaee;min-width:110px}
+tr.me td{background:#eef8f8}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.ec{text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;cursor:pointer}
+.ec:hover{border-color:var(--acc)}
+.ec b{display:block;margin-bottom:2px}
+.ec span{font-size:13px;color:var(--mut)}
+.ec .mini{margin-top:10px}
+.vis{display:grid;gap:10px;border:1px solid var(--line);border-left:5px solid var(--bad);border-radius:10px;padding:14px 16px;margin-bottom:12px;background:#fff}
+.vis.done{border-left-color:var(--ok);background:#f6fbf8}
+.vis h3{margin:0;font-size:16px}
+.vis .dv{margin:2px 0 0}
+.tg{display:flex;gap:10px;align-items:center;font-weight:600;cursor:pointer}
+.tg input{width:20px;height:20px;accent-color:var(--ok)}
+textarea{width:100%;font:inherit;padding:9px 11px;border:1px solid var(--line);border-radius:8px;resize:vertical}
+textarea:focus{outline:2px solid var(--acc);outline-offset:-1px}
+.ev{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px}
+.ev a{background:#e7f3f4;color:var(--accd);padding:3px 10px;border-radius:12px;text-decoration:none;font-weight:600}
+.act{display:flex;gap:12px;align-items:center}
+.act .go{margin:0;padding:9px 20px}
+.mut{color:var(--mut)}
+#toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:11px 20px;border-radius:10px;opacity:0;pointer-events:none;transition:.25s;z-index:9}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+:focus-visible{outline:2px solid var(--amb);outline-offset:2px}
+@media(max-width:860px){
+ .app{grid-template-columns:1fr;grid-template-rows:auto 1fr;height:auto}
+ aside{max-height:none}
+ #emps{display:flex;gap:6px;overflow-x:auto;padding:0 10px 12px}
+ .emp{flex:0 0 150px}
+ #q{display:none}
+ .main{padding:18px 14px 40px;overflow:visible}
+ .drops,.two{grid-template-columns:1fr}
+ h1{font-size:24px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand" id="brand"><svg width="34" height="34" viewBox="0 0 34 34"><rect width="34" height="34" rx="8" fill="#f0a93b"/><path d="M9 26V10l8-3 8 3v16z" fill="#0f2433"/><g fill="#f0a93b"><rect x="12" y="12" width="3" height="3"/><rect x="19" y="12" width="3" height="3"/><rect x="12" y="18" width="3" height="3"/><rect x="19" y="18" width="3" height="3"/></g></svg><div><b>Auditoria</b><span>Contrato, planta e SAP</span></div></div>
+    <input id="q" placeholder="Buscar empresa" autocomplete="off">
+    <nav id="emps"></nav>
+  </aside>
+  <section class="main"><header id="top"></header><div id="panel"><p class="mut">Carregando...</p></div></section>
+</div>
+<div id="toast"></div>
+<script>
+let emp=null,tab='aud',G=[],EL=[],dados=[],filtro='todos';
+if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const run=(fn,...a)=>new Promise((ok,er)=>google.script.run.withSuccessHandler(ok).withFailureHandler(e=>er(new Error(e.message||e)))[fn](...a));
+const b64=f=>new Promise(r=>{const x=new FileReader();x.onload=()=>r(x.result.split(',')[1]);x.readAsDataURL(f)});
+const nrm=s=>String(s==null?'':s).replace(/\n/g,' ').trim().toLowerCase();
+const sem=s=>nrm(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const dig=s=>String(s==null?'':s).replace(/\D/g,'');
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+const pill=s=>'<span class="pill '+(s==='Conforme'?'c':'n')+'">'+esc(s)+'</span>';
+const dv=s=>esc(s).replace(/ \| /g,'<br>');
+const gOf=e=>G.find(x=>x.empresa===e)||{empresa:e,total:0,conf:0,nao:0};
+const mini=(c,t)=>'<div class="mini">'+(t?'<i style="width:'+pct(c,t)+'%;background:var(--ok)"></i><i style="flex:1;background:var(--bad)"></i>':'')+'</div>';
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),2600)}
+async function refreshG(){try{G=await run('geral')}catch(e){}}
+
+async function init(){
+  EL=await run('getEmpresas');await refreshG();
+  $('#q').oninput=side;
+  $('#brand').onclick=()=>{emp=null;side();render()};
+  $('#emps').onclick=ev=>{const b=ev.target.closest('.emp');if(b){emp=b.dataset.e;tab='aud';side();render()}};
+  side();render();
+}
+function side(){
+  const f=sem($('#q').value);
+  $('#emps').innerHTML=EL.filter(e=>sem(e).includes(f)).map(e=>{
+    const g=gOf(e);
+    return '<button class="emp'+(e===emp?' sel':'')+'" data-e="'+esc(e)+'"><span class="nm">'+esc(e)+'</span>'+(g.total?'<span class="bd '+(g.nao?'b':'g')+'">'+(g.nao||'ok')+'</span>':'<span class="mut2">sem dados</span>')+'<span class="bar'+(g.total?'':' empty')+'"><i style="width:'+pct(g.conf,g.total)+'%"></i></span></button>';
+  }).join('');
+}
+function renderTop(){
+  const top=$('#top');
+  if(!emp){
+    const t=G.reduce((a,g)=>({total:a.total+g.total,nao:a.nao+g.nao}),{total:0,nao:0});
+    top.innerHTML='<div><h1>Visão geral</h1><p>'+(t.total?t.total+' apartamentos analisados em '+G.filter(g=>g.total).length+' empresas, '+t.nao+' não conformes.':'Escolha uma empresa na lista para começar a conferência.')+'</p></div>';
+    return;
+  }
+  const g=gOf(emp);
+  top.innerHTML='<div><h1>'+esc(emp)+'</h1><p>'+(g.total?g.total+' apartamentos analisados, '+g.nao+' não conformes.':'Nenhuma análise ainda.')+'</p></div><div class="seg">'+[['aud','Conferência'],['dash','Dashboard'],['vis','Vistoria em obra']].map(t=>'<button data-t="'+t[0]+'" class="'+(tab===t[0]?'on':'')+'">'+t[1]+'</button>').join('')+'</div>';
+  top.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
+}
+function render(){
+  renderTop();
+  if(!emp)home();else if(tab==='aud')viewAud();else if(tab==='dash')viewDash();else viewVis();
+}
+function home(){
+  $('#panel').innerHTML='<div class="cards">'+EL.map(e=>{const g=gOf(e);return '<button class="ec" data-e="'+esc(e)+'"><b>'+esc(e)+'</b><span>'+(g.total?g.conf+' de '+g.total+' conformes':'sem análise')+'</span>'+mini(g.conf,g.total)+'</button>'}).join('')+'</div>';
+  $('#panel').onclick=ev=>{const b=ev.target.closest('.ec');if(b){emp=b.dataset.e;tab='aud';side();render()}};
+}
+
+/* ---------- Conferência ---------- */
+const ICO='<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>';
+function drop(box,inp,out){
+  const d=$(box),i=$(inp),show=()=>{const n=[...i.files].map(f=>f.name);$(out).textContent=n.length>3?n.length+' arquivos selecionados':n.join(', ')};
+  i.onchange=show;
+  ['dragover','dragenter'].forEach(v=>d.addEventListener(v,e=>{e.preventDefault();d.classList.add('over')}));
+  ['dragleave','drop'].forEach(v=>d.addEventListener(v,()=>d.classList.remove('over')));
+  d.addEventListener('drop',e=>{e.preventDefault();i.files=e.dataTransfer.files;show()});
+}
+function viewAud(){
+  $('#panel').onclick=null;
+  $('#panel').innerHTML='<div class="card"><div class="drops"><label class="drop" id="d1">'+ICO+'<b>Planilha SAP</b><span>Arraste o .xlsx ou clique. Substitui a base da empresa; pode omitir se já foi enviada.</span><em id="n1"></em><input type="file" id="fx" hidden accept=".xlsx,.xls"></label><label class="drop" id="d2">'+ICO+'<b>Contratos e plantas</b><span>Arraste .zip ou .pdf, ou clique. O nome deve ter CCV-número ou "apto T torre".</span><em id="n2"></em><input type="file" id="fa" hidden accept=".zip,.pdf" multiple></label></div><button class="go" id="go">Conferir</button><div id="log"></div></div><div id="res"></div>';
+  drop('#d1','#fx','#n1');drop('#d2','#fa','#n2');
+  $('#go').onclick=comparar;carregaRes();
+}
+async function carregaRes(){try{dados=await run('resultados',emp);tabela()}catch(e){}}
+function tabela(){
+  const n=dados.filter(x=>x.status!=='Conforme').length,l=dados.filter(x=>filtro==='todos'||(filtro==='nao'?x.status!=='Conforme':x.status==='Conforme'));
+  if(!dados.length){$('#res').innerHTML='';return}
+  $('#res').innerHTML='<div class="card"><h2>Resultado da conferência</h2><div class="chips">'+[['todos','Todos',dados.length],['nao','Não conformes',n],['ok','Conformes',dados.length-n]].map(c=>'<button class="chip'+(filtro===c[0]?' on':'')+'" data-f="'+c[0]+'">'+c[1]+' ('+c[2]+')</button>').join('')+'</div><div class="tw"><table><tr><th>Apartamento e contrato</th><th>Tipo (SAP)</th><th>Tipo (contrato)</th><th>Dorm. (SAP)</th><th>Planta lida</th><th>Status</th><th>Divergência</th></tr>'+l.map(x=>'<tr><td>'+esc(x.contrato)+'</td><td>'+esc(x.tipoSap)+'</td><td>'+esc(x.especie)+'</td><td>'+esc(x.dormSap)+'</td><td>'+esc(x.planta)+'</td><td>'+pill(x.status)+'</td><td class="dv">'+dv(x.divergencia)+'</td></tr>').join('')+'</table></div></div>';
+  $('#res').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{filtro=b.dataset.f;tabela()});
+}
+/* Leitura da planilha SAP: mesma lógica do Python (cabeçalho nas linhas 1 a 14, busca de colunas) */
+const falso=v=>v===''||v==null||v===0||v===false;
+const pstr=v=>falso(v)?'':String(v).trim();            // str(x or "").strip()
+async function lerSap(f){
+  const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});
+  const ai=(wb.Workbook&&wb.Workbook.Views&&wb.Workbook.Views[0]&&wb.Workbook.Views[0].activeTab)||0;
+  const m=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[ai]||wb.SheetNames[0]],{header:1,defval:''});
+  let h=-1,colunas=new Map();
+  for(let i=0;i<Math.min(14,m.length);i++){
+    const v=m[i].map(pstr);
+    if(v.some(x=>x.includes('Contrato'))&&v.some(x=>x.includes('Tipo Apartamento'))){h=i;v.forEach((x,k)=>colunas.set(x,k+1));break}
+  }
+  if(h<0)throw new Error('Não consegui localizar o cabeçalho na planilha (precisa de "Contrato" e "Tipo Apartamento").');
+  const achar=(t,ex)=>{for(const [nome,idx] of colunas){const n=nome.replace(/\n/g,' ').toLowerCase();if(n.includes(t.toLowerCase())){if(ex&&n.includes(ex.toLowerCase()))continue;return idx}}return null};
+  const cTorre=achar('Torre'),cApto=achar('Aparta','Tipo'),cCt=achar('Nº Contrato')||achar('Contrato','Tipo'),cTipo=achar('Tipo Apartamento'),cQt=achar('Qt.Dor')||achar('Dormitório');
+  const cel=(r,c)=>c?r[c-1]:null,out=[];
+  for(const r of m.slice(h+1)){
+    const vc=cel(r,cCt),vt=cel(r,cTorre),va=cel(r,cApto);
+    if(falso(vc)&&falso(va))continue;
+    const q=cel(r,cQt);
+    out.push({contrato:pstr(vc).replace(/\D/g,''),torre:pstr(vt).replace(/\D/g,'').replace(/^0+/,''),apto:pstr(va).replace(/\D/g,'').replace(/^0+/,''),tipoSap:pstr(cel(r,cTipo)),qt:q==null?'None':String(q).trim()});
+  }
+  return out;
+}
+
+/* Leitor de PDF: MuPDF (mesma engine do PyMuPDF). Se não carregar, usa pdf.js em modo de compatibilidade. */
+let MU=null,MUERR=null;
+async function carregarMu(){
+  if(MU||MUERR)return;
+  try{MU=await import('https://cdn.jsdelivr.net/npm/mupdf@1.28.6/dist/mupdf.js')}catch(e){MUERR=e}
+}
+function txtMu(buf,soPrimeira){
+  const doc=MU.Document.openDocument(new Uint8Array(buf),'application/pdf'),n=doc.countPages(),out=[];
+  for(let i=0;i<(soPrimeira?Math.min(1,n):n);i++){
+    const pg=doc.loadPage(i),st=pg.toStructuredText('preserve-ligatures,preserve-whitespace,clip');
+    out.push(st.asText().replace(/\n\n/g,'\n'));   // o PyMuPDF não separa blocos com linha em branco
+    st.destroy();pg.destroy();
+  }
+  doc.destroy();
+  return {n,paginas:out};
+}
+function juntar(items){   // fallback: ordem do arquivo, sem reordenar
+  let s='',px=null,py=null;
+  for(const i of items){
+    if(i.str==='')continue;
+    const x=i.transform[4],y=i.transform[5],h=Math.abs(i.transform[3])||10;
+    if(py!==null){if(Math.abs(y-py)>h*0.5)s+='\n';else if(x-px>h*0.15&&!/\s$/.test(s)&&!/^\s/.test(i.str))s+=' '}
+    s+=i.str;px=x+(i.width||0);py=y;
+  }
+  return s;
+}
+async function pdfTxt(buf,soPrimeira){
+  const d=await pdfjsLib.getDocument({data:buf}).promise,n=d.numPages,out=[];
+  for(let i=1;i<=(soPrimeira?1:n);i++){out.push(juntar((await (await d.getPage(i)).getTextContent()).items))}
+  return {n,paginas:out};
+}
+const lerPdf=async(buf,sp)=>MU?txtMu(buf,sp):pdfTxt(buf,sp);
+async function lerArquivo(f){
+  const buf=await f.arrayBuffer(),ext=f.name.split('.').pop().toLowerCase();
+  if(ext==='pdf'){
+    try{return {ext,docs:[Object.assign({nome:f.name},await lerPdf(buf,false))]}}
+    catch(e){return {ext,docs:[{nome:f.name,n:0,paginas:[],erro:true}]}}
+  }
+  const z=await JSZip.loadAsync(buf),docs=[];
+  for(const nome of Object.keys(z.files)){
+    if(!/\.pdf$/i.test(nome))continue;
+    try{docs.push(Object.assign({nome},await lerPdf(await z.files[nome].async('arraybuffer'),true)))}catch(e){}
+  }
+  return {ext,docs};
+}
+
+/* Mesmo fluxo do main() do Python: mapeia os arquivos e percorre as linhas da planilha SAP */
+async function comparar(){
+  const log=$('#log'),fa=[...$('#fa').files],fx=$('#fx').files[0];
+  const prog=(i,n,t)=>log.innerHTML='<div class="prog"><div><i style="width:'+(n?i/n*100:5)+'%"></i></div><span>'+t+'</span></div>';
+  if(!fa.length){log.innerHTML='<div class="note">Selecione ao menos um arquivo .zip ou .pdf.</div>';return}
+  $('#go').disabled=true;const out=[];let ok=true;
+  try{
+    prog(0,0,'Carregando o leitor de PDF (na primeira vez pode demorar)...');await carregarMu();
+    const pc={},pt={};
+    for(const f of fa){
+      const arq=f.name,ext='.'+arq.split('.').pop().toLowerCase();
+      if(ext!=='.zip'&&ext!=='.pdf')continue;
+      const mc=arq.match(/CCV\s*[-_]?\s*(\d+)/i),num=mc?mc[1].trim():'SEM_NUM';
+      if(mc)pc[num]={f,num};
+      const ma=arq.match(/(\d{3,4})\s+T(\d+)/i);
+      if(ma)pt[ma[2].replace(/^0+/,'')+'|'+ma[1].replace(/^0+/,'')]={f,num};
+    }
+    out.push('Encontrados '+Object.keys(pc).length+' arquivos por contrato e '+Object.keys(pt).length+' por torre/apto.');
+    let sap;
+    if(fx){prog(0,0,'Lendo a planilha SAP...');sap=await lerSap(fx);await run('salvarSap',emp,sap);out.push('Planilha SAP carregada: '+sap.length+' apartamentos.')}
+    else sap=await run('getSap',emp);
+    if(!sap.length)throw new Error('Envie a planilha SAP desta empresa primeiro.');
+    const cache=new Map(),nao=[];let feitos=0;
+    for(let i=0;i<sap.length;i++){
+      const r=sap[i];let hit,st='OK';
+      if(pc[r.contrato])hit=pc[r.contrato];
+      else if(pt[r.torre+'|'+r.apto]){hit=pt[r.torre+'|'+r.apto];st='CONTRATO DIVERGENTE (arq: '+hit.num+')'}
+      else{nao.push('T'+r.torre+' Apto '+r.apto+' (Contrato '+r.contrato+')');continue}
+      prog(i,sap.length,'Conferindo T'+esc(r.torre)+' Apto '+esc(r.apto)+' ('+(i+1)+' de '+sap.length+')');
+      try{
+        let ex=cache.get(hit.f);if(!ex){ex=await lerArquivo(hit.f);cache.set(hit.f,ex)}
+        await run('processarLinha',emp,r,st,hit.f.name,ex.ext,ex.docs);feitos++;
+      }catch(e){ok=false;out.push('T'+esc(r.torre)+' Apto '+esc(r.apto)+': '+esc(e.message))}
+    }
+    await run('fecharLote',emp);
+    out.push('Concluído! '+feitos+' apartamentos conferidos.');
+    if(nao.length){ok=false;out.push('Não encontrados na pasta ('+nao.length+'): '+nao.slice(0,30).map(esc).join('; ')+(nao.length>30?'; e mais '+(nao.length-30):'')+'.')}
+    out.push(MU?'Leitor de PDF: MuPDF (mesma engine do PyMuPDF).':'Atenção: o leitor MuPDF não carregou; usei o modo de compatibilidade, que pode divergir do Python.');
+    if(!MU)ok=false;
+  }catch(e){ok=false;out.push(esc(e.message))}
+  log.innerHTML='<div class="note'+(ok?' ok':'')+'">'+out.join('<br>')+'</div>';
+  $('#go').disabled=false;await refreshG();side();renderTop();carregaRes();
+}
+
+/* ---------- Dashboard ---------- */
+function ring(p,t){
+  const c=2*Math.PI*52;
+  return '<svg viewBox="0 0 120 120" class="ring"><circle cx="60" cy="60" r="52" fill="none" stroke="'+(t?'#fbe3dc':'#e4eaee')+'" stroke-width="12"/><circle cx="60" cy="60" r="52" fill="none" stroke="var(--ok)" stroke-width="12" stroke-linecap="round" stroke-dasharray="'+(c*p/100)+' '+c+'" transform="rotate(-90 60 60)"/><text x="60" y="67" text-anchor="middle" class="rt">'+p+'%</text></svg>';
+}
+async function viewDash(){
+  const p=$('#panel');p.onclick=null;p.innerHTML='<p class="mut">Carregando...</p>';
+  try{
+    const d=await run('dashboard',emp);G=await run('geral');
+    const max=Math.max(1,...d.historico.map(h=>h.total));
+    p.innerHTML='<div class="card two"><div>'+ring(pct(d.conf,d.total),d.total)+'<div class="lg"><span><i style="background:var(--ok)"></i>Conformes</span><span><i style="background:var(--bad)"></i>Não conformes</span></div></div><div class="kpis"><div class="kpi"><b>'+d.total+'</b><span>apartamentos analisados</span></div><div class="kpi g"><b>'+d.conf+'</b><span>conformes</span></div><div class="kpi r"><b>'+d.nao+'</b><span>não conformes</span></div></div></div>'+
+    '<div class="card"><h2>Desde a análise anterior</h2><div class="kpis"><div class="kpi g"><b>'+d.regularizados+'</b><span>regularizados</span></div><div class="kpi r"><b>'+d.novosNao+'</b><span>novos não conformes</span></div><div class="kpi a"><b>'+d.persistentes+'</b><span>seguem não conformes</span></div></div></div>'+
+    '<div class="card"><h2>Histórico de análises</h2>'+(d.historico.length?'<div class="hist">'+d.historico.map(h=>'<div class="col"><div class="slot"><div class="stk" style="height:'+(h.total/max*100)+'%"><i style="flex:'+h.nao+';background:var(--bad)"></i><i style="flex:'+h.conf+';background:var(--ok)"></i></div></div><small>'+h.data+'</small></div>').join('')+'</div>':'<p class="mut">Nenhuma análise registrada ainda.</p>')+'</div>'+
+    '<div class="card"><h2>Todas as empresas</h2><div class="tw"><table><tr><th>Empresa</th><th>Analisados</th><th>Não conformes</th><th>Conformidade</th></tr>'+G.map(x=>'<tr'+(x.empresa===emp?' class="me"':'')+'><td>'+esc(x.empresa)+'</td><td>'+x.total+'</td><td>'+x.nao+'</td><td>'+mini(x.conf,x.total)+'</td></tr>').join('')+'</table></div></div>'+
+    '<p><a href="'+esc(d.url)+'" target="_blank" style="color:var(--accd);font-weight:600">Abrir a planilha desta empresa no Drive</a></p>';
+    side();
+  }catch(e){p.innerHTML='<div class="note">'+esc(e.message)+'</div>'}
+}
+
+/* ---------- Vistoria ---------- */
+async function viewVis(){
+  const p=$('#panel');p.onclick=null;p.innerHTML='<p class="mut">Carregando...</p>';
+  try{
+    const l=await run('vistoria',emp);
+    if(!l.length){p.innerHTML='<div class="card"><p class="mut" style="margin:0">Nenhum item não conforme para vistoria em '+esc(emp)+'.</p></div>';return}
+    const feitos=l.filter(x=>x.ok).length;
+    p.innerHTML='<div class="card"><h2>'+feitos+' de '+l.length+' verificados em obra</h2><div class="prog" style="margin:0"><div><i style="width:'+pct(feitos,l.length)+'%;background:var(--ok)"></i></div></div></div>'+l.map(x=>'<div class="vis'+(x.ok?' done':'')+'" data-c="'+esc(x.contrato)+'"><div><h3>'+esc(x.contrato)+'</h3><p class="dv">'+dv(x.divergencia)+'</p></div><label class="tg"><input type="checkbox" class="ck" '+(x.ok?'checked':'')+'> Verificado em obra</label><textarea rows="2" placeholder="Observação da vistoria">'+esc(x.obs)+'</textarea><div class="ev"><input type="file" class="evf" accept="image/*,.pdf">'+(x.evidencia?String(x.evidencia).split('\n').map((u,j)=>'<a href="'+esc(u)+'" target="_blank">Evidência '+(j+1)+'</a>').join(''):'<span class="mut">Sem evidência anexada</span>')+'</div><div class="act"><button class="go sv">Salvar</button><span class="st mut"></span></div></div>').join('');
+    document.querySelectorAll('.vis').forEach(box=>{
+      box.querySelector('.sv').onclick=async()=>{
+        const st=box.querySelector('.st'),c=box.dataset.c;st.textContent='Salvando...';
+        try{
+          const ok=box.querySelector('.ck').checked;
+          await run('salvarVistoria',emp,c,ok,box.querySelector('textarea').value);
+          const f=box.querySelector('.evf').files[0];
+          if(f)await run('salvarEvidencia',emp,c,f.name,f.type||'application/octet-stream',await b64(f));
+          st.textContent='';toast('Vistoria salva');
+          if(f)viewVis();else box.classList.toggle('done',ok);
+        }catch(e){st.textContent=e.message}
+      };
+    });
+  }catch(e){p.innerHTML='<div class="note">'+esc(e.message)+'</div>'}
+}
+init();
+</script>
+</body>
+</html>
