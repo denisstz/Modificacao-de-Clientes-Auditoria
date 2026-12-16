@@ -1,5 +1,5 @@
 /** Auditoria Contrato x Planta x SAP - Google Apps Script (backend)
- *  Porta da lógica do script Python. O texto dos PDFs (por página) é extraído no navegador (pdf.js)
+ *  O texto dos PDFs (por página) é extraído no navegador (pdf.js)
  *  e enviado para cá; toda a análise e comparação acontece neste arquivo. */
 const EMPRESAS = ['AMANAY','ARUBA','AZALÉIA','BAÍA AZUL','BANGALÔ','BAVIERA','BELVEDERE','BRISA','CURAÇAO','EVOLUTION','FAROL DA BARRA','FLORATTA','FRANKFURT','HANNOVER','IBIZA','ITAJAÍ','JARDIM DA COSTA','LANDSCAPE','MAUI','MORADA DO SOL','NAVAGIO','POLINÉSIA','TORRES DO GLÓRIA','TROPICALE'];
 const PASTA = 'Auditoria Contratos x Plantas';
